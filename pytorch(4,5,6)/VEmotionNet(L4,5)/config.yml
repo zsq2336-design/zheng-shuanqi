@@ -1,0 +1,112 @@
+dataset:
+  train:
+    local:
+      data_root: D:/nn_lab/OMGEmotionChallenge/omg_TrainVideos/frames
+      file_list: D:/nn_lab/OMGEmotionChallenge/omg_TrainVideos/train_data_with_landmarks.txt
+    server:
+      data_root: D:/nn_lab/OMGEmotionChallenge/omg_TrainVideos/frames
+      file_list: D:/nn_lab/OMGEmotionChallenge/omg_TrainVideos/train_data_with_landmarks.txt
+  valid:
+    local:
+      data_root: D:/nn_lab/OMGEmotionChallenge/omg_ValidVideos/frames
+      file_list: D:/nn_lab/OMGEmotionChallenge/omg_ValidVideos/valid_data_with_landmarks.txt
+    server:
+      data_root: D:/nn_lab/OMGEmotionChallenge/omg_ValidVideos/frames
+      file_list: D:/nn_lab/OMGEmotionChallenge/omg_ValidVideos/valid_data_with_landmarks.txt
+
+seed: 1234
+
+net:
+  type: ResNet
+  depth: 18
+  softmax_size: 2
+  fine_tune: no
+
+parser:
+  max_num_clips: 0
+  max_num_samples: 0
+
+preproc:
+  data_frame:
+    width: 128
+    height: 128
+    depth: 5
+  is_color: True
+  mean: 127.5
+  scale: 0.007843
+  crop_size: 128
+  aug:
+    pad: 0
+    color: BGR
+    use_cutout: False
+    use_mirroring: True
+    use_random_crop: False
+    use_center_crop: False
+    use_random_gray: False
+
+sampler:
+  samples_is_randomize: no
+  step_size_for_samples: 4
+
+train_batcher:
+  batch: 8
+  queue_size: 1
+  disk_reader_process_num: 1
+
+valid_batcher:
+  batch: 8
+  queue_size: 1
+  disk_reader_process_num: 1
+
+batch_proc:
+  use_pin_memory: yes
+  use_async: yes
+
+opt:
+  type: SGD
+  lr: 0.005
+  momentum: 0.2
+  weight_decay: 5.e-4
+
+lr_scheduler:
+  type: SGDR
+  gamma: 0.01
+  use_linear_decay: yes
+  scale_lr: [1., 1]
+  scale_lr_fc: [1., 1]
+
+train:
+  cuda_device: 0
+  step_size: 100
+  step_print: 50
+  epoch_size: 2200
+  max_iter: 2200
+  validate_iter: 200
+  snapshot_iter: 2200
+  experiment_name: 'EmoV2_step5_zsq'
+
+losses:
+  MSE:
+    w: 1.
+
+ini_net:
+  local:
+  server:
+
+logging:
+  log_dir:
+    local: D:/nn_lab/aver_log
+    server: D:/nn_lab/aver_log
+  tb_log_dir:
+    local: D:/nn_lab/aver_log
+    server: D:/nn_lab/aver_log
+  snapshot_dir:
+    local: D:/nn_lab/aver_log
+    server: D:/nn_lab/aver_log
+
+test:
+  dataset:
+    data_root: D:/nn_lab/OMGEmotionChallenge/omg_ValidVideos/frames
+    test_file_list: D:/nn_lab/OMGEmotionChallenge/omg_ValidVideos/valid_data_with_landmarks.txt
+  cuda_device: 0
+  file_model: D:/nn_lab/aver_log/EmoV2_step5_zsq0/EmoV2_step5_zsq0_iter_2200.model

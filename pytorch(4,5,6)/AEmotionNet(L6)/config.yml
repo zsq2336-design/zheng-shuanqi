@@ -1,0 +1,92 @@
+dataset:
+  train:
+    data_root: D:/nn_lab/OMGEmotionChallenge/omg_TrainVideos/wave
+    file_list: D:/nn_lab/OMGEmotionChallenge/omg_TrainVideos/train_data_with_landmarks.txt
+  valid:
+    data_root: D:/nn_lab/OMGEmotionChallenge/omg_ValidVideos/wave
+    file_list: D:/nn_lab/OMGEmotionChallenge/omg_ValidVideos/valid_data_with_landmarks.txt
+
+seed: 1234
+
+net:
+  type: STPNet
+  depth: 18
+  softmax_size: 2
+  fine_tune: no
+
+parser:
+  max_num_clips: 0
+  max_num_samples: 1
+
+preproc:
+  audio:
+    type: mel
+    max_wave_value: 32768
+    sampling_rate: 22050
+    sfft:
+      filter_length: 1024
+      hop_length: 256
+      win_length: 1024
+    mel:
+      n_mel_channels: 80
+      mel_fmin: 0
+      mel_fmax: None
+
+sampler:
+  samples_is_randomize: no
+  step_size_for_samples: 2
+
+train_batcher:
+  batch: 4
+  queue_size: 2
+  disk_reader_process_num: 1
+
+valid_batcher:
+  batch: 4
+  queue_size: 2
+  disk_reader_process_num: 1
+
+batch_proc:
+  use_pin_memory: no
+  use_async: no
+
+opt:
+  type: SGD
+  lr: 0.001
+  momentum: 0.2
+  weight_decay: 5.e-4
+
+lr_scheduler:
+  type: SGDR
+  gamma: 0.01
+  use_linear_decay: yes
+  scale_lr: [1., 1]
+  scale_lr_fc: [1., 1]
+
+train:
+  cuda_device: 0
+  step_size: 100
+  step_print: 50
+  epoch_size: 2000
+  max_iter: 2000
+  validate_iter: 100
+  snapshot_iter: 2000
+  experiment_name: 'EmoV2_step6_zsq'
+
+losses:
+  MSE:
+    w: 1.
+
+ini_net:
+
+logging:
+  log_dir: D:/nn_lab/aver_log
+  tb_log_dir: D:/nn_lab/aver_log
+  snapshot_dir: D:/nn_lab/aver_log
+
+test:
+  dataset:
+    data_root: D:/nn_lab/OMGEmotionChallenge/omg_ValidVideos/wave
+    test_file_list: D:/nn_lab/OMGEmotionChallenge/omg_ValidVideos/valid_data_with_landmarks.txt
+  cuda_device: 0
+  file_model: D:/nn_lab/aver_log/EmoV2_step6_zsq0/EmoV2_step6_zsq0_iter_2000.model
